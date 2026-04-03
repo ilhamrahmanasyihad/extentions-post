@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Poster (DOM Interaction)",
+  "version": "1.0",
+  "description": "Ekstensi Google Chrome untuk melakukan posting/komentar secara otomatis ke berbagai platform sosial media via manipulasi DOM.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs",
+    "storage",
+    "unlimitedStorage",
+    "debugger"
+  ],
+  "host_permissions": [
+    "*://*.instagram.com/*",
+    "*://*.tiktok.com/*",
+    "*://*.facebook.com/*",
+    "*://*.twitter.com/*",
+    "*://*.x.com/*",
+    "*://*.youtube.com/*",
+    "*://*.studio.youtube.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Auto Poster"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.instagram.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.facebook.com/*",
+        "*://*.twitter.com/*",
+        "*://*.x.com/*",
+        "*://*.youtube.com/*",
+        "*://*.studio.youtube.com/*"
+      ],
+      "js": ["content.js"]
+    }
+  ]
+}
