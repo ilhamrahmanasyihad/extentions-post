@@ -33,7 +33,7 @@ const PLATFORM_CONFIG = {
     needsClickCreate: true
   },
   twitter: {
-    url: 'https://x.com/compose/post',
+    url: 'https://x.com/home',
     needsClickCreate: false
   },
   tiktok: {
@@ -376,7 +376,268 @@ document.getElementById('postBtn').addEventListener('click', async () => {
   postBtn.disabled = false;
 });
 
-// ==================== TAB 3: HASIL POSTING ====================
+// ==================== TAB 3: POSTING BERURUTAN ====================
+// Data: array of File objects (setiap file = 1 konten untuk 1 tab)
+let seqFiles = [];
+
+// File input handler
+document.getElementById('seqMediaInput').addEventListener('change', (e) => {
+  const newFiles = Array.from(e.target.files);
+  for (const file of newFiles) {
+    const exists = seqFiles.some(f => f.name === file.name && f.size === file.size);
+    if (!exists) {
+      seqFiles.push(file);
+    }
+  }
+  renderSeqFileList();
+});
+
+function renderSeqFileList() {
+  const container = document.getElementById('seqFileList');
+  container.innerHTML = '';
+  
+  if (seqFiles.length === 0) return;
+  
+  seqFiles.forEach((file, index) => {
+    const item = document.createElement('div');
+    item.className = 'seq-content-item';
+    item.style.padding = '8px 12px';
+    
+    const row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.alignItems = 'center';
+    row.style.gap = '10px';
+    
+    // Nomor urut
+    const num = document.createElement('span');
+    num.className = 'seq-content-number';
+    num.textContent = index + 1;
+    row.appendChild(num);
+    
+    // Info file
+    const info = document.createElement('div');
+    info.style.flex = '1';
+    info.style.overflow = 'hidden';
+    const icon = file.type.startsWith('image/') ? '🖼️' : '🎬';
+    const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+    info.innerHTML = `<div style="font-size:0.78rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${icon} ${file.name}</div>
+      <div style="font-size:0.65rem;color:var(--text-muted)">${sizeMB} MB</div>`;
+    row.appendChild(info);
+    
+    // Tombol hapus
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'seq-remove-btn';
+    removeBtn.textContent = '✕';
+    removeBtn.title = 'Hapus file ini';
+    removeBtn.addEventListener('click', () => {
+      seqFiles.splice(index, 1);
+      renderSeqFileList();
+    });
+    row.appendChild(removeBtn);
+    
+    item.appendChild(row);
+    container.appendChild(item);
+  });
+}
+
+// Refresh distribusi preview
+document.getElementById('refreshDistBtn').addEventListener('click', updateDistributionPreview);
+
+async function updateDistributionPreview() {
+  const distMapping = document.getElementById('distMapping');
+  distMapping.innerHTML = 'Memuat tab...';
+  
+  if (seqFiles.length === 0) {
+    distMapping.innerHTML = '⚠️ Belum ada file yang dipilih. Pilih minimal 1 file.';
+    return;
+  }
+  
+  try {
+    const tabs = await chrome.tabs.query({});
+    const matchedTabs = tabs.filter(tab => {
+      if (!tab.url) return false;
+      return SUPPORTED_DOMAINS.some(domain => tab.url.includes(domain));
+    });
+    
+    if (matchedTabs.length === 0) {
+      distMapping.innerHTML = '⚠️ Tidak ada tab sosial media yang terbuka.';
+      return;
+    }
+    
+    let html = `<div style="margin-bottom:6px;font-size:0.7rem;color:var(--text-muted)">
+      ${matchedTabs.length} tab terbuka • ${seqFiles.length} file tersedia
+    </div>`;
+    
+    matchedTabs.forEach((tab, i) => {
+      const fileIdx = i % seqFiles.length;
+      const platform = getPlatformName(tab.url);
+      const fileName = seqFiles[fileIdx].name;
+      const namePreview = fileName.length > 25 ? fileName.substring(0, 25) + '...' : fileName;
+      const fileIcon = seqFiles[fileIdx].type.startsWith('image/') ? '🖼️' : '🎬';
+      
+      html += `<div class="dist-row">
+        <span class="dist-tab">${platform}</span>
+        <span class="dist-arrow">→</span>
+        <span class="dist-content">File #${fileIdx + 1}</span>
+        <span style="color:var(--text-muted);font-size:0.65rem;margin-left:4px">${fileIcon} ${namePreview}</span>
+      </div>`;
+    });
+    
+    distMapping.innerHTML = html;
+  } catch (err) {
+    distMapping.innerHTML = 'Error: ' + err.message;
+  }
+}
+
+function getPlatformName(url) {
+  if (url.includes('instagram.com')) return '📸 IG';
+  if (url.includes('tiktok.com')) return '🎵 TikTok';
+  if (url.includes('facebook.com')) return '📘 FB';
+  if (url.includes('twitter.com') || url.includes('x.com')) return '𝕏 Twitter';
+  if (url.includes('youtube.com')) return '▶️ YT';
+  return '🌐 Other';
+}
+
+// ===== TOMBOL POSTING BERURUTAN =====
+document.getElementById('seqPostBtn').addEventListener('click', async () => {
+  const statusEl = document.getElementById('seqStatusMessage');
+  const postBtn = document.getElementById('seqPostBtn');
+  const text = document.getElementById('seqTextInput').value.trim();
+  
+  if (!text) {
+    statusEl.textContent = 'Harap isi teks caption!';
+    statusEl.className = 'status error';
+    return;
+  }
+  
+  if (seqFiles.length === 0) {
+    statusEl.textContent = 'Harap pilih minimal 1 file!';
+    statusEl.className = 'status error';
+    return;
+  }
+  
+  postBtn.disabled = true;
+  statusEl.textContent = 'Memproses file...';
+  statusEl.className = 'status';
+  
+  // Validasi ukuran semua file
+  for (let i = 0; i < seqFiles.length; i++) {
+    if (seqFiles[i].size > 50 * 1024 * 1024) {
+      statusEl.textContent = `File #${i + 1} "${seqFiles[i].name}" terlalu besar! Maks 50MB.`;
+      statusEl.className = 'status error';
+      postBtn.disabled = false;
+      return;
+    }
+  }
+  
+  // Konversi setiap file ke dataURL (1 file = 1 task data)
+  const preparedTasks = [];
+  
+  for (let i = 0; i < seqFiles.length; i++) {
+    const file = seqFiles[i];
+    statusEl.textContent = `Membaca file ${i + 1}/${seqFiles.length}: ${file.name}...`;
+    
+    try {
+      const dataUrl = await readFileAsDataURL(file);
+      const fileData = {
+        dataURL: dataUrl,
+        name: file.name,
+        mime: file.type
+      };
+      
+      // Setiap task hanya punya 1 file
+      preparedTasks.push({
+        text: text,
+        files: [fileData],
+        fileDataURL: fileData.dataURL,
+        fileName: fileData.name,
+        fileMime: fileData.mime,
+        timestamp: Date.now()
+      });
+    } catch (e) {
+      statusEl.textContent = `Gagal membaca file #${i + 1}: ${e.message}`;
+      statusEl.className = 'status error';
+      postBtn.disabled = false;
+      return;
+    }
+  }
+  
+  // Cari tab sosmed
+  statusEl.textContent = 'Mencari tab sosmed...';
+  
+  try {
+    const tabs = await chrome.tabs.query({});
+    const matchedTabs = tabs.filter(tab => {
+      if (!tab.url) return false;
+      return SUPPORTED_DOMAINS.some(domain => tab.url.includes(domain));
+    });
+    
+    if (matchedTabs.length === 0) {
+      statusEl.textContent = 'Tidak ada tab sosial media yang terbuka.';
+      statusEl.className = 'status error';
+      postBtn.disabled = false;
+      return;
+    }
+    
+    statusEl.textContent = `Memposting ke ${matchedTabs.length} tab (${preparedTasks.length} file)...`;
+    let successCount = 0;
+    
+    for (let i = 0; i < matchedTabs.length; i++) {
+      const tab = matchedTabs[i];
+      const fileIdx = i % preparedTasks.length;
+      const taskData = preparedTasks[fileIdx];
+      const platform = getPlatformName(tab.url);
+      
+      statusEl.textContent = `[${i + 1}/${matchedTabs.length}] ${platform} → File #${fileIdx + 1} (${seqFiles[fileIdx].name})...`;
+      
+      try {
+        // Inject content.js
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          files: ['content.js']
+        });
+        
+        // Jalankan automation dengan 1 file yang sesuai
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: (data) => {
+            if (typeof startAutomation === 'function') {
+              startAutomation(data);
+            } else {
+              console.error("Auto Poster: startAutomation tidak tersedia.");
+            }
+          },
+          args: [taskData]
+        });
+        
+        successCount++;
+      } catch (err) {
+        console.error(`Sequential: Gagal inject ke tab ${tab.id} (${platform}):`, err);
+      }
+      
+      // Delay antar tab agar tidak overload
+      if (i < matchedTabs.length - 1) {
+        await sleep(1000);
+      }
+    }
+    
+    if (successCount > 0) {
+      statusEl.textContent = `✅ Proses dipicu pada ${successCount}/${matchedTabs.length} tab! (${preparedTasks.length} file didistribusikan)`;
+      statusEl.className = 'status success';
+    } else {
+      statusEl.textContent = 'Gagal menyuntikkan ke semua tab.';
+      statusEl.className = 'status error';
+    }
+  } catch (err) {
+    statusEl.textContent = 'Error: ' + err.message;
+    statusEl.className = 'status error';
+  }
+  
+  postBtn.disabled = false;
+});
+
+
+// ==================== TAB 4: HASIL POSTING ====================
 function loadResults() {
   const container = document.getElementById('resultsContainer');
   container.innerHTML = '<div class="status text-muted">Memuat data...</div>';

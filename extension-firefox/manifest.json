@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Poster (DOM Interaction)",
+  "version": "1.0",
+  "description": "Ekstensi Mozilla Firefox untuk melakukan posting/komentar secara otomatis ke berbagai platform sosial media via manipulasi DOM.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "*://*.instagram.com/*",
+    "*://*.tiktok.com/*",
+    "*://*.facebook.com/*",
+    "*://*.twitter.com/*",
+    "*://*.x.com/*",
+    "*://*.youtube.com/*",
+    "*://*.studio.youtube.com/*"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "autoposter@example.com",
+      "strict_min_version": "109.0"
+    }
+  },
+  "action": {
+    "default_title": "Auto Poster"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.instagram.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.facebook.com/*",
+        "*://*.twitter.com/*",
+        "*://*.x.com/*",
+        "*://*.youtube.com/*",
+        "*://*.studio.youtube.com/*"
+      ],
+      "js": ["content.js"]
+    }
+  ]
+}

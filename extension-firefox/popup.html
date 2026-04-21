@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Poster</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --secondary: #8b5cf6;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 400px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+    }
+
+    .container { padding: 16px; }
+
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    /* ===== TAB NAVIGATION ===== */
+    .tab-nav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--text);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    input[type="file"] { padding: 8px; cursor: pointer; font-size: 0.8rem; }
+
+    input[type="file"]::file-selector-button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      margin-right: 8px;
+    }
+
+    input[type="number"] { width: 70px; text-align: center; }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.1); }
+
+    /* ===== STATUS ===== */
+    .status {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .status.success { color: var(--success); }
+    .status.error { color: var(--error); }
+    .status.warning { color: var(--warning); }
+
+    /* ===== PLATFORM CHECKBOXES ===== */
+    .platform-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .platform-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .platform-item:hover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .platform-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .platform-item .platform-icon {
+      font-size: 1.2rem;
+      width: 24px;
+      text-align: center;
+    }
+
+    .platform-item .platform-info {
+      flex: 1;
+    }
+
+    .platform-item .platform-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .platform-item .platform-desc {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .platform-item .platform-count {
+      width: 50px;
+    }
+
+    .platform-item .platform-count input {
+      width: 50px;
+      padding: 6px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    /* ===== INFO BOX ===== */
+    .info-box {
+      background-color: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .info-box strong { color: var(--text); }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* ===== RESULTS TAB ===== */
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 350px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .result-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .result-list::-webkit-scrollbar-track {
+      background: var(--bg-color);
+    }
+
+    .result-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.8rem;
+    }
+
+    .result-card.success {
+      border-left-color: var(--success);
+    }
+
+    .result-card.failed {
+      border-left-color: var(--error);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .result-platform {
+      color: var(--text);
+    }
+
+    .result-date {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: normal;
+    }
+
+    .result-caption {
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-link {
+      display: inline-block;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .result-link:hover {
+      text-decoration: underline;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .btn-small:hover {
+      background: var(--border);
+    }
+
+    /* ===== FILE PREVIEW ===== */
+    .file-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .file-preview-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+    }
+
+    .file-preview-item .file-icon {
+      font-size: 1rem;
+    }
+
+    .file-preview-item .file-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .file-preview-item .file-name {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-preview-item .file-size {
+      color: var(--text-muted);
+      font-size: 0.68rem;
+    }
+
+    .file-preview-item .file-remove {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .file-preview-item .file-remove:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .file-count-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-size: 0.7rem;
+      margin-left: 6px;
+    }
+
+    /* ===== SEQUENTIAL POSTING ===== */
+    .seq-content-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .seq-content-list::-webkit-scrollbar { width: 6px; }
+    .seq-content-list::-webkit-scrollbar-track { background: var(--bg-color); }
+    .seq-content-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .seq-content-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .seq-content-item:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .seq-content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .seq-content-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .seq-content-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-left: 8px;
+    }
+
+    .seq-remove-btn {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .seq-remove-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .seq-content-item textarea {
+      margin-bottom: 8px;
+      min-height: 50px;
+    }
+
+    .seq-content-item input[type="file"] {
+      font-size: 0.75rem;
+    }
+
+    .seq-file-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .seq-file-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .seq-file-tag .remove-tag {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 0.7rem;
+      padding: 0 2px;
+    }
+
+    .btn-add-content {
+      width: 100%;
+      padding: 10px;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .btn-add-content:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .distribution-preview {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .distribution-preview .dist-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+    }
+
+    .distribution-preview .dist-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .distribution-preview .dist-tab {
+      color: var(--primary);
+      font-weight: 600;
+      min-width: 70px;
+    }
+
+    .distribution-preview .dist-arrow {
+      color: var(--border);
+    }
+
+    .distribution-preview .dist-content {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .btn-refresh-dist {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-refresh-dist:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-sequential {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+    }
+    .btn-sequential:hover:not(:disabled) { filter: brightness(1.1); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🚀 Auto Poster</h2>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="openTabs">📂 Buka Tab</button>
+      <button class="tab-btn" data-tab="postContent">📝 Posting</button>
+      <button class="tab-btn" data-tab="sequentialPost">🔄 Berurutan</button>
+      <button class="tab-btn" data-tab="results">📊 Hasil</button>
+    </div>
+
+    <!-- ==================== TAB 1: BUKA TAB ==================== -->
+    <div class="tab-content active" id="tab-openTabs">
+      <div class="info-box">
+        <strong>Cara Pakai:</strong> Centang platform, tentukan jumlah tab, lalu klik tombol buka. Tab akan terbuka otomatis dan siap untuk posting.
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Platform & Jumlah Tab</label>
+        <div class="platform-list">
+
+          <label class="platform-item">
+            <input type="checkbox" id="chk-instagram" checked>
+            <span class="platform-icon">📸</span>
+            <div class="platform-info">
+              <div class="platform-name">Instagram</div>
+              <div class="platform-desc">Otomatis klik tombol Create</div>
+            </div>
+            <div class="platform-count">
+              <input type="number" id="count-instagram" value="1" min="1" max="10">
+            </div>
+          </label>
+
+          <label class="platform-item">
+            <input type="checkbox" id="chk-twitter" checked>
+            <span class="platform-icon">𝕏</span>
+            <div class="platform-info">
+              <div class="platform-name">Twitter / X</div>
+              <div class="platform-desc">Langsung ke halaman Compose</div>
+            </div>
+            <div class="platform-count">
+              <input type="number" id="count-twitter" value="1" min="1" max="10">
+            </div>
+          </label>
+
+          <label class="platform-item">
+            <input type="checkbox" id="chk-tiktok" checked>
+            <span class="platform-icon">🎵</span>
+            <div class="platform-info">
+              <div class="platform-name">TikTok</div>
+              <div class="platform-desc">Langsung ke TikTok Studio Upload</div>
+            </div>
+            <div class="platform-count">
+              <input type="number" id="count-tiktok" value="1" min="1" max="10">
+            </div>
+          </label>
+
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="openTabsBtn">📂 Buka Tab Sekarang</button>
+      <div class="status" id="openTabsStatus"></div>
+    </div>
+
+    <!-- ==================== TAB 2: POSTING KONTEN ==================== -->
+    <div class="tab-content" id="tab-postContent">
+      <div class="info-box">
+        <strong>Cara Pakai:</strong> Pastikan tab sosmed sudah terbuka dan siap, isi caption & pilih file, lalu klik tombol posting.
+      </div>
+
+      <div class="form-group">
+        <label for="textInput">Teks Caption / Komentar</label>
+        <textarea id="textInput" placeholder="Masukkan teks caption atau komentar..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="mediaInput">File Media (Foto/Video) — Opsional</label>
+        <input type="file" id="mediaInput" accept="image/*,video/*" multiple>
+        <p class="hint">Pilih satu atau lebih foto/video. Maksimal 50MB per file. Instagram maks 10 gambar.</p>
+        <div id="filePreview" class="file-preview-list"></div>
+      </div>
+
+      <button class="btn btn-success" id="postBtn">🚀 Posting di Semua Tab Terbuka</button>
+      <div class="status" id="statusMessage"></div>
+    </div>
+
+    <!-- ==================== TAB 3: POSTING BERURUTAN ==================== -->
+    <div class="tab-content" id="tab-sequentialPost">
+      <div class="info-box">
+        <strong>Cara Pakai:</strong> Isi 1 caption lalu pilih beberapa file. Setiap tab sosmed yang terbuka akan memposting <strong>1 file saja</strong> secara berurutan. File ke-1 → Tab ke-1, File ke-2 → Tab ke-2, dst. Jika tab lebih banyak dari file, file diulang dari awal.
+      </div>
+
+      <div class="form-group">
+        <label for="seqTextInput">Teks Caption (sama untuk semua tab)</label>
+        <textarea id="seqTextInput" placeholder="Masukkan teks caption yang akan dipakai di semua tab..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="seqMediaInput">File Konten (setiap file = 1 postingan)</label>
+        <input type="file" id="seqMediaInput" accept="image/*,video/*" multiple>
+        <p class="hint">Pilih beberapa file. Setiap file akan didistribusikan ke 1 tab secara berurutan.</p>
+        <div id="seqFileList" class="seq-content-list" style="max-height:200px;margin-top:8px">
+          <!-- File list di-render via JS -->
+        </div>
+      </div>
+
+      <div class="distribution-preview" id="distributionPreview">
+        <div class="dist-title">📋 Distribusi Konten <button class="btn-refresh-dist" id="refreshDistBtn">🔄 Refresh</button></div>
+        <div id="distMapping">Klik "Refresh" untuk melihat mapping tab → file.</div>
+      </div>
+
+      <button class="btn btn-sequential" id="seqPostBtn">🔄 Posting Berurutan di Semua Tab</button>
+      <div class="status" id="seqStatusMessage"></div>
+    </div>
+
+    <!-- ==================== TAB 4: HASIL POSTING ==================== -->
+    <div class="tab-content" id="tab-results">
+      <div class="action-bar">
+        <button class="btn-small" id="refreshResultsBtn">🔄 Refresh</button>
+        <button class="btn-small" id="clearResultsBtn">🗑️ Hapus Semua</button>
+      </div>
+      
+      <div class="result-list" id="resultsContainer">
+        <div class="status text-muted">Belum ada hasil posting.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -411,6 +411,196 @@
       font-size: 0.7rem;
       margin-left: 6px;
     }
+
+    /* ===== SEQUENTIAL POSTING ===== */
+    .seq-content-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .seq-content-list::-webkit-scrollbar { width: 6px; }
+    .seq-content-list::-webkit-scrollbar-track { background: var(--bg-color); }
+    .seq-content-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .seq-content-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .seq-content-item:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .seq-content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .seq-content-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .seq-content-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-left: 8px;
+    }
+
+    .seq-remove-btn {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .seq-remove-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .seq-content-item textarea {
+      margin-bottom: 8px;
+      min-height: 50px;
+    }
+
+    .seq-content-item input[type="file"] {
+      font-size: 0.75rem;
+    }
+
+    .seq-file-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .seq-file-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .seq-file-tag .remove-tag {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 0.7rem;
+      padding: 0 2px;
+    }
+
+    .btn-add-content {
+      width: 100%;
+      padding: 10px;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .btn-add-content:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .distribution-preview {
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .distribution-preview .dist-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+    }
+
+    .distribution-preview .dist-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+    }
+
+    .distribution-preview .dist-tab {
+      color: var(--primary);
+      font-weight: 600;
+      min-width: 70px;
+    }
+
+    .distribution-preview .dist-arrow {
+      color: var(--border);
+    }
+
+    .distribution-preview .dist-content {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .btn-refresh-dist {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-left: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-refresh-dist:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-sequential {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+    }
+    .btn-sequential:hover:not(:disabled) { filter: brightness(1.1); }
   </style>
 </head>
 <body>
@@ -421,6 +611,7 @@
     <div class="tab-nav">
       <button class="tab-btn active" data-tab="openTabs">📂 Buka Tab</button>
       <button class="tab-btn" data-tab="postContent">📝 Posting</button>
+      <button class="tab-btn" data-tab="sequentialPost">🔄 Berurutan</button>
       <button class="tab-btn" data-tab="results">📊 Hasil</button>
     </div>
 
@@ -499,7 +690,36 @@
       <div class="status" id="statusMessage"></div>
     </div>
 
-    <!-- ==================== TAB 3: HASIL POSTING ==================== -->
+    <!-- ==================== TAB 3: POSTING BERURUTAN ==================== -->
+    <div class="tab-content" id="tab-sequentialPost">
+      <div class="info-box">
+        <strong>Cara Pakai:</strong> Isi 1 caption lalu pilih beberapa file. Setiap tab sosmed yang terbuka akan memposting <strong>1 file saja</strong> secara berurutan. File ke-1 → Tab ke-1, File ke-2 → Tab ke-2, dst. Jika tab lebih banyak dari file, file diulang dari awal.
+      </div>
+
+      <div class="form-group">
+        <label for="seqTextInput">Teks Caption (sama untuk semua tab)</label>
+        <textarea id="seqTextInput" placeholder="Masukkan teks caption yang akan dipakai di semua tab..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="seqMediaInput">File Konten (setiap file = 1 postingan)</label>
+        <input type="file" id="seqMediaInput" accept="image/*,video/*" multiple>
+        <p class="hint">Pilih beberapa file. Setiap file akan didistribusikan ke 1 tab secara berurutan.</p>
+        <div id="seqFileList" class="seq-content-list" style="max-height:200px;margin-top:8px">
+          <!-- File list di-render via JS -->
+        </div>
+      </div>
+
+      <div class="distribution-preview" id="distributionPreview">
+        <div class="dist-title">📋 Distribusi Konten <button class="btn-refresh-dist" id="refreshDistBtn">🔄 Refresh</button></div>
+        <div id="distMapping">Klik "Refresh" untuk melihat mapping tab → file.</div>
+      </div>
+
+      <button class="btn btn-sequential" id="seqPostBtn">🔄 Posting Berurutan di Semua Tab</button>
+      <div class="status" id="seqStatusMessage"></div>
+    </div>
+
+    <!-- ==================== TAB 4: HASIL POSTING ==================== -->
     <div class="tab-content" id="tab-results">
       <div class="action-bar">
         <button class="btn-small" id="refreshResultsBtn">🔄 Refresh</button>

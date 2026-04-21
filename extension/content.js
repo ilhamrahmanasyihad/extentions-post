@@ -128,7 +128,7 @@ async function startAutomation(task) {
   } else if (host.includes("facebook.com")) {
     success = await automateFacebook(text, mediaFile);
   } else if (host.includes("twitter.com") || host.includes("x.com")) {
-    success = await automateTwitter(text, mediaFiles);
+    success = await automateTwitter(text, mediaFiles, task.files || []);
   } else if (host.includes("youtube.com")) {
     success = await automateYouTube(text, mediaFile);
   } else {
@@ -191,6 +191,74 @@ async function automateInstagram(text, files) {
       await sleep(4000); // Tunggu preview dimuat
       
       // ======= STEP 1: Crop → klik "Next" / "Berikutnya" =======
+      // Ubah Aspek Rasio (Crop) ke Original jika memungkinkan
+      console.log("Instagram: Mengubah aspect ratio ke Original...");
+      try {
+        const svgLabels = [
+          'Select crop', 'select crop', 'Select Crop', 
+          'Pilih pangkas', 'pilih pangkas', 'Crop', 'crop',
+          'Select aspect ratio', 'Pilih rasio aspek'
+        ];
+        
+        let cropBtn = null;
+        for (const label of svgLabels) {
+          const svgs = document.querySelectorAll(`svg[aria-label="${label}"]`);
+          if (svgs.length > 0) {
+            cropBtn = svgs[0].closest('button');
+            if (cropBtn) break;
+          }
+        }
+        if (!cropBtn) {
+           for (const label of svgLabels) {
+               const btn = document.querySelector(`button[aria-label="${label}"]`);
+               if (btn) {
+                   cropBtn = btn;
+                   break;
+               }
+           }
+        }
+
+        if (cropBtn) {
+           cropBtn.click();
+           await sleep(1000); // Tunggu popup menu rasio muncul
+           
+           let originalSet = false;
+           // Cari div/span yang teksnya "Original" atau "Asli"
+           const allEls = document.querySelectorAll('div, span, button');
+           for (const el of allEls) {
+               // Pilih elemen yang teks pastinya "original" atau "asli", tapi juga tidak membungkus terlalu banyak children (untuk menghindari text gabungan di div parent)
+               const txt = el.textContent.trim().toLowerCase();
+               if ((txt === 'original' || txt === 'asli') && !el.children.length) {
+                   // kita temukan leaf element berteks "original"
+                   const clickable = el.closest('div[role="button"], div[role="menuitem"], button') || el;
+                   clickable.click();
+                   console.log("Instagram: Ratio diset ke Original.");
+                   originalSet = true;
+                   await sleep(1000); // Tunggu transisi crop selesai
+                   break;
+               }
+           }
+           
+           // Tutup dropdown jika masih terbuka dan jika belum klik di tempat lain
+           const menus = document.querySelectorAll('div[role="menu"]');
+           if (menus.length > 0) {
+             const svgCrop = document.querySelectorAll(`svg[aria-label="Select crop"]`);
+             if (svgCrop.length) {
+               const btn = svgCrop[0].closest('button');
+               if (btn) { btn.click(); await sleep(500); }
+             }
+           }
+           
+           if (!originalSet) {
+              console.warn("Instagram: Opsi Original tidak ditemukan.");
+           }
+        } else {
+           console.warn("Instagram: Tombol crop/rasio aspek tidak ditemukan.");
+        }
+      } catch (e) {
+        console.warn("Instagram: Error saat set crop ke Original:", e);
+      }
+
       console.log("Instagram: Mencari tombol Next (Crop step)...");
       let nextBtn = findInstagramButton(['next', 'berikutnya']);
       if (nextBtn) {
